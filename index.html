@@ -9,6 +9,7 @@
   <script defer src="js/simulation.js"></script>
   <script defer src="js/graph.js"></script>
   <script defer src="js/app.js"></script>
+  <script defer src="js/guide.js"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -18,7 +19,7 @@
   </svg>
   <h1>Deadlock Simulator</h1>
   <span id="status" role="status"></span>
-  <button id="guide" class="quiet"><i data-icon="book"></i>Guide</button>
+  <button id="guide" aria-haspopup="dialog" class="quiet"><i data-icon="book"></i>Guide</button>
 </div></header>
 <main class="wrap">
   <section class="toolbar panel" aria-label="Scenario playback">
@@ -104,17 +105,67 @@
   <div id="feedback" role="status" class="sr"></div>
 </main>
 <dialog id="help" aria-labelledby="guideTitle">
-  <form method="dialog"><button class="square" aria-label="Close guide"><i data-icon="close"></i></button></form>
-  <h2 id="guideTitle">Simulator guide</h2>
-  <p>Start with <strong>Next Step</strong> to see a cycle form in the opening example. Restart returns the selected scenario to its initial setup. Reset clears the simulation. Manual changes switch to Custom.</p>
-  <h3>Read the graph</h3>
-  <p>A blue solid arrow goes from a resource to its owner. An amber dashed arrow points from a requester to a resource. Red double outlines and red arrows identify cycles. The tables list every holding and request.</p>
-  <h3>Try your own example</h3>
-  <p>Add processes and resources. Select IDs in the controls or tables. Request a free resource to acquire it. If occupied, the process waits in first-in, first-out (FIFO) order. Release transfers ownership to the first waiter.</p>
-  <p>These simplified states omit CPU scheduling. Ready processes can act. Waiting processes are blocked outside a cycle. Deadlocked processes are in a cycle. Terminated processes stay in the table only.</p>
-  <h3>Detect and recover</h3>
-  <p>Each resource has one instance. Depth-first search checks every change for closed paths in O(V + E) time, where V counts vertices and E counts edges. Hold and wait alone is insufficient. Only a cycle proves deadlock here.</p>
-  <p>Choose a deadlocked process to terminate it. Removing its request and releasing all holdings breaks its cycle. Other cycles can remain, and earlier waiters still have priority.</p>
+  <div class="guide-title">
+    <h2 id="guideTitle"><i data-icon="book"></i>Simulator guides</h2>
+    <button class="square" id="closeHelp" aria-label="Close guides"><i data-icon="close"></i></button>
+  </div>
+  <section class="guide-option">
+    <span class="guide-symbol"><i data-icon="scan"></i></span>
+    <div>
+      <h3>Interactive tour</h3>
+      <p>Tour the dashboard’s seven regions one highlight at a time — it also runs on your first visit. Your simulation stays unchanged.</p>
+      <button class="primary" id="startTour" autofocus>Start tour <i data-icon="forward"></i></button>
+    </div>
+  </section>
+  <section class="guide-option">
+    <span class="guide-symbol"><i data-icon="document"></i></span>
+    <div>
+      <h3>Illustrated PDF <span>5 pages</span></h3>
+      <p>Pages 2–3 explain every panel in detail; try a hands-on exercise or use the instructor notes on page 8.</p>
+      <div class="guide-actions">
+        <button id="viewPdf"><i data-icon="book"></i>View PDF</button>
+        <a class="download" href="docs/visual-guide.pdf" download="CS3608-Deadlock-Guide.pdf"><i data-icon="download"></i>Download PDF</a>
+      </div>
+    </div>
+  </section>
+</dialog>
+<dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
+  <div id="highlight" aria-hidden="true"></div>
+  <div id="tourCard">
+    <div class="tour-head">
+      <label class="jump"><span id="stepLabel"></span><i data-icon="down"></i>
+        <select id="jumpStep" aria-label="Jump to a tour step" title="Jump to a tour step"></select>
+      </label>
+      <button class="square" id="closeTour" aria-label="Exit tour" title="Exit tour (Esc)"><i data-icon="close"></i></button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+    </div>
+    <div class="tour-nav">
+      <button id="tourMenu" class="quiet"><i data-icon="book"></i>Guides</button>
+      <button id="tourBack">Back</button>
+      <button class="primary" id="tourNext" autofocus>Next</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="reader" aria-labelledby="readerTitle">
+  <div class="reader-bar">
+    <button class="square" id="backToGuides" title="Back to guides" aria-label="Back to guides"><i data-icon="back"></i></button>
+    <h2 id="readerTitle">Illustrated PDF</h2>
+    <a class="download" href="docs/visual-guide.pdf" download="CS3608-Deadlock-Guide.pdf"><i data-icon="download"></i>Download PDF</a>
+    <button class="square" id="closeReader" aria-label="Close PDF"><i data-icon="close"></i></button>
+  </div>
+  <div id="pageViewport" tabindex="0" aria-label="PDF page">
+    <img id="guidePage" alt="">
+  </div>
+  <div class="reader-bar reader-bottom">
+    <button id="prevPage" class="square" aria-label="Previous page"><i data-icon="back"></i></button>
+    <span id="pageNumber" aria-live="polite"></span>
+    <button id="nextPage" class="square" aria-label="Next page" autofocus><i data-icon="forward"></i></button>
+    <button id="pageZoom" class="quiet"><i data-icon="plus"></i>Zoom in</button>
+    <a href="docs/visual-guide.html" target="_blank" rel="noopener" id="readText">Text &amp; GIF ↗</a>
+  </div>
 </dialog>
 </body>
 </html>

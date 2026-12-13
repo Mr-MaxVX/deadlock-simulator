@@ -114,10 +114,6 @@ button.id {font:600 13px ui-monospace,Menlo,monospace;color:#e4eafa;padding:0 4p
 .Detected {background:#40222a}
 dialog {max-width:min(530px,94vw);border:1px solid #414856;background:var(--panel);color:var(--ink);border-radius:14px;padding:24px}
 dialog::backdrop {background:#06080cba}
-dialog form {float:right}
-dialog h2 {font-size:20px;padding:0;min-height:36px;border:0}
-dialog h3 {font-size:15px;margin:18px 0 0}
-dialog p {margin-top:9px;color:#c6cede}
 .sr {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
 @media(max-width:1120px){
   .workspace {grid-template-columns:255px minmax(0,1fr)}
@@ -195,4 +191,81 @@ dialog p {margin-top:9px;color:#c6cede}
   .field button {justify-self:start;grid-row:3}
   .field select {grid-row:2}
   .legend {column-gap:11px;font-size:11px}
+}
+
+/* Guide menu, guided tour and offline PDF reader */
+html:has(dialog[open]) {overflow:hidden}
+#guide {padding:0 12px;border:1px solid #3d4d64;color:#d5e6ff;background:#1c2634;gap:7px}
+#guide:hover {background:#273750}
+dialog h2 {padding:0;border:0;min-height:0;font-size:19px;letter-spacing:-.4px;line-height:1.25}
+dialog p {color:#bdc7d6;line-height:1.55}
+dialog a {color:#99c4ff}
+dialog a:focus-visible,.jump:focus-within {outline:2px solid #99c4ff;outline-offset:3px;border-radius:5px}
+#help {width:490px;padding:0}
+.guide-title,.guide-actions,.guide-option,.reader-bar,.tour-head,.tour-nav,.jump,.download {display:flex;align-items:center}
+.guide-title {padding:18px 22px;justify-content:space-between}
+.guide-title h2 .icon {color:var(--allocation);width:22px;height:22px}
+.guide-option {border-top:1px solid #333a45;padding:22px 24px 24px;gap:15px;align-items:flex-start}
+.guide-option h3 {font-size:17px;margin:0 0 6px;letter-spacing:-.2px}
+.guide-option h3 span {font-size:12px;font-weight:500;color:var(--dim);margin-left:7px}
+.guide-option p {margin-bottom:16px}
+.guide-symbol {display:grid;place-items:center;flex:none;width:42px;height:42px;background:#1e3049;border:1px solid #344f75;border-radius:10px;color:#91bdff}
+.guide-symbol .icon {width:23px;height:23px}
+.guide-option:last-child .guide-symbol {background:#18332e;border-color:#29554b;color:#79dcba}
+.guide-actions {gap:10px;flex-wrap:wrap}
+.download {text-decoration:none;justify-content:center;gap:7px;padding:0 12px;height:38px;border:1px solid #3b577d;background:#1e2c40;color:#acd0ff;font-weight:550;font-size:13px;border-radius:7px;white-space:nowrap}
+.download:hover {background:#2a405f}
+#tour {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;padding:0;margin:0;background:transparent;overflow:hidden}
+#tour::backdrop {background:transparent}
+#highlight {position:absolute;box-shadow:0 0 0 2px #80b7ff,0 0 0 6px #4086eb45,0 0 0 200vmax #040810bd;border-radius:9px;pointer-events:none}
+#tourCard {position:absolute;padding:15px 20px 18px;background:#1b2029;border-radius:13px;box-shadow:0 14px 38px #02060c7a;border:1px solid #53657e;max-height:calc(100% - 95px);overflow:auto}
+.tour-head {justify-content:space-between;margin-bottom:8px}
+.tour-head button {margin-right:-6px}
+.jump {position:relative;font-size:13px;font-weight:600;gap:5px;color:#98c4ff;cursor:pointer;padding:5px 9px;background:#203553;border-radius:6px}
+.jump .icon {width:15px;height:15px}
+.jump select {position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0}
+#tourTitle {font-size:20px}
+#tourText {margin:8px 0 17px;font-size:14px}
+.tour-nav {gap:8px;justify-content:flex-end;padding-top:13px;border-top:1px solid #343d4b}
+.tour-nav button {height:35px;padding:0 13px}
+.tour-nav #tourMenu {margin-right:auto;padding:0 3px;color:#bbc8db;gap:5px}
+.tour-nav #tourNext {min-width:83px}
+#reader {width:min(1260px,96vw);max-width:none;height:min(95dvh,1010px);max-height:none;padding:0}
+#reader[open] {display:flex;flex-direction:column}
+.reader-bar {padding:10px 15px;gap:12px;flex:none}
+.reader-bar .download {margin-left:auto}
+.reader-bottom {justify-content:center;flex-wrap:wrap;gap:6px 12px}
+#readText {font-size:13px;margin-left:8px;text-underline-offset:3px}
+#pageNumber {font-size:13px;font-variant-numeric:tabular-nums}
+#pageViewport {flex:1;min-height:0;background:#0c0e13;overflow:auto;border-block:1px solid #363e4a;padding:12px;outline-offset:-3px}
+#guidePage {display:block;width:100%;height:100%;object-fit:contain}
+#pageViewport.zoomed #guidePage {width:max(1100px,155%);height:auto}
+@media(max-width:560px){
+  .guide-title,.guide-option {padding:16px}
+  .guide-symbol {display:none}
+  .guide-actions {gap:8px}
+  .guide-actions>* {padding:0 10px;font-size:12px}
+  #tourCard {padding:10px 14px 13px}
+  .tour-nav button {padding:0 10px}
+  .tour-nav {gap:6px;padding-top:10px}
+  #tourText {margin:6px 0 12px;line-height:1.45}
+  #reader {height:fit-content;max-height:95dvh}
+  #readerTitle {font-size:15px}
+  .reader-bar {padding:9px 7px;gap:4px}
+  .reader-bar .download {padding:0 7px;font-size:12px;gap:5px}
+  .reader-bar .square {flex:none}
+  .reader-bottom {padding-block:8px}
+  #reader .reader-bottom button {height:32px}
+  #reader .reader-bottom .square {width:28px}
+  .reader-bottom {gap:4px 8px}
+  #pageViewport {padding:4px;flex:0 1 auto;height:66vw}
+  #pageViewport.zoomed {height:62dvh}
+  #readText {margin:0}
+}
+@media(max-height:520px){
+  #tourCard {padding:9px 14px 12px}
+  #tourText {margin:4px 0 8px;line-height:1.4;font-size:13px}
+  .tour-head {margin-bottom:4px}
+  .tour-nav {padding-top:9px}
+  .reader-bar {padding-block:4px}
 }
