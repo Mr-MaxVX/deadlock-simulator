@@ -3,6 +3,9 @@
 const $ = id => document.getElementById(id);
 const sim = createSimulation();
 const icons = {
+  forward:"M4 12h16m-6-6 6 6-6 6", back:"M20 12H4m6-6-6 6 6 6", down:"M6 9l6 6 6-6",
+  download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  document:"M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6M9 16h5",
   book: "M12 6Q7 3 2 5v15q5-2 10 0 5-2 10 0V5q-5-2-10 1v14",
   restart: "M3 11a9 9 0 1 1 3 8M3 4v7h7",
   reset: "M4 4v6h6M4 10a8 8 0 1 1 1 7",
@@ -267,7 +270,6 @@ $("play").onclick = () => {
   else timer = setInterval(advance, 1400);
   renderPlayback();
 };
-$("guide").onclick = () => { pause(); renderPlayback(); $("help").showModal(); };
 $("order").onclick = () => { newest = !newest; renderLog(); };
 function setZoom(value) {
   zoom = value;
