@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Deadlock Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="js/deadlock.js"></script>
+  <script defer src="js/simulation.js"></script>
+  <script defer src="js/graph.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+    <path d="M18 6 6 27h24Z" fill="none" stroke="currentColor" stroke-width="3"/>
+    <g stroke="currentColor" stroke-width="3" fill="#11151c"><circle cx="18" cy="6" r="4.5"/><circle cx="6" cy="27" r="4.5"/><rect x="25" y="22" width="10" height="10" rx="2"/></g>
+  </svg>
+  <h1>Deadlock Simulator</h1>
+  <span id="status" role="status"></span>
+  <button id="guide" class="quiet"><i data-icon="book"></i>Guide</button>
+</div></header>
+<main class="wrap">
+  <section class="toolbar panel" aria-label="Scenario playback">
+    <div class="scenario">
+      <label for="preset">Scenario</label>
+      <select id="preset" aria-label="Scenario"></select>
+      <button class="square" id="restart" title="Restart scenario" aria-label="Restart scenario"><i data-icon="restart"></i></button>
+    </div>
+    <div class="progress"><span id="step"></span><progress id="progress" aria-label="Scenario progress"></progress></div>
+    <div class="actions">
+      <button id="next" class="primary"><i data-icon="next"></i>Next Step</button>
+      <button id="play"></button>
+      <button id="reset"><i data-icon="reset"></i>Reset</button>
+    </div>
+  </section>
+  <dl id="stats" aria-label="Simulation statistics"></dl>
+  <div class="workspace">
+    <section class="panel controls">
+      <h2><i data-icon="controls"></i>Controls</h2>
+      <div class="controlbody">
+        <div class="field">
+          <label for="process">Process</label>
+          <button id="addProcess" class="text"><i data-icon="plus"></i>Add process</button>
+          <select id="process"></select>
+        </div>
+        <div class="field">
+          <label for="resource">Resource</label>
+          <button id="addResource" class="text"><i data-icon="plus"></i>Add resource</button>
+          <select id="resource"></select>
+        </div>
+        <div class="pair">
+          <button id="request"><i data-icon="in"></i>Request</button>
+          <button id="release"><i data-icon="out"></i>Release</button>
+        </div>
+        <button id="terminate" class="danger"></button>
+        <button id="detect"><i data-icon="scan"></i>Detect Deadlock</button>
+        <p id="hint"></p>
+        <p id="result" hidden></p>
+      </div>
+    </section>
+    <section class="panel graph">
+      <h2><i data-icon="graph"></i>Resource Allocation Graph
+        <span class="tools">
+          <button id="minus" class="square" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
+          <button id="plus" class="square" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
+          <button id="fit" class="square" aria-label="Fit graph" title="Fit graph"><i data-icon="fit"></i></button>
+        </span>
+      </h2>
+      <div id="canvas" tabindex="0" aria-label="Graph viewport">
+        <svg id="rag" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+        <p id="empty">Add a process or resource to begin.</p>
+      </div>
+      <div class="legend">
+        <span><b class="circle"></b>Process</span><span><b class="box"></b>Resource</span>
+        <span><b class="line"></b>Allocation</span><span><b class="line dashed"></b>Request</span>
+        <span><b class="cycle"></b>Deadlock</span>
+      </div>
+      <div id="cycles" hidden></div>
+    </section>
+    <aside>
+      <section class="panel">
+        <h2><i data-icon="cpu"></i>Processes<span id="pCount" class="count"></span></h2>
+        <div class="scroll"><table aria-label="Process details"><thead><tr><th>ID</th><th>State</th><th>Held</th><th>Request</th></tr></thead><tbody id="processes"></tbody></table></div>
+      </section>
+      <section class="panel">
+        <h2><i data-icon="layers"></i>Resources<span id="rCount" class="count"></span></h2>
+        <div class="scroll"><table aria-label="Resource details"><thead><tr><th>ID</th><th>Owner</th><th>FIFO queue</th></tr></thead><tbody id="resources"></tbody></table></div>
+      </section>
+    </aside>
+  </div>
+  <div class="lower">
+    <section class="panel">
+      <h2><i data-icon="terminal"></i>Event Log<span class="count" id="eventCount"></span>
+        <button id="order" class="text"><i data-icon="sort"></i><span>Newest first</span></button>
+      </h2>
+      <ol id="log" tabindex="0" aria-label="Numbered simulation events"></ol>
+    </section>
+    <section class="panel">
+      <h2><i data-icon="list"></i>Coffman Conditions</h2>
+      <div id="conditions"></div>
+    </section>
+  </div>
+  <div id="feedback" role="status" class="sr"></div>
+</main>
+<dialog id="help" aria-labelledby="guideTitle">
+  <form method="dialog"><button class="square" aria-label="Close guide"><i data-icon="close"></i></button></form>
+  <h2 id="guideTitle">Simulator guide</h2>
+  <p>Start with <strong>Next Step</strong> to see a cycle form in the opening example. Restart returns the selected scenario to its initial setup. Reset clears the simulation. Manual changes switch to Custom.</p>
+  <h3>Read the graph</h3>
+  <p>A blue solid arrow goes from a resource to its owner. An amber dashed arrow points from a requester to a resource. Red double outlines and red arrows identify cycles. The tables list every holding and request.</p>
+  <h3>Try your own example</h3>
+  <p>Add processes and resources. Select IDs in the controls or tables. Request a free resource to acquire it. If occupied, the process waits in first-in, first-out (FIFO) order. Release transfers ownership to the first waiter.</p>
+  <p>These simplified states omit CPU scheduling. Ready processes can act. Waiting processes are blocked outside a cycle. Deadlocked processes are in a cycle. Terminated processes stay in the table only.</p>
+  <h3>Detect and recover</h3>
+  <p>Each resource has one instance. Depth-first search checks every change for closed paths in O(V + E) time, where V counts vertices and E counts edges. Hold and wait alone is insufficient. Only a cycle proves deadlock here.</p>
+  <p>Choose a deadlocked process to terminate it. Removing its request and releasing all holdings breaks its cycle. Other cycles can remain, and earlier waiters still have priority.</p>
+</dialog>
+</body>
+</html>
